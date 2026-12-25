@@ -17,22 +17,22 @@ exclude_rk3528_from_abi() {
 
 source_dir="${1:-}"
 config_file="${2:-}"
-release_version="${3:-}"
+resolved_release_version="${3:-}"
 release_series="${4:-}"
 device_config="${5:-}"
-[[ -n "$source_dir" && -n "$config_file" && -n "$release_version" &&
+[[ -n "$source_dir" && -n "$config_file" && -n "$resolved_release_version" &&
    -n "$release_series" && -n "$device_config" ]] ||
   fail "usage: $0 <source-dir> <firmware.conf> <release-version> <release-series> <device-config>"
 [[ -d "$source_dir" ]] || fail "source directory not found: $source_dir"
 [[ -f "$device_config" ]] || fail "device config not found: $device_config"
-[[ "${release_version%.*}" == "$release_series" ]] ||
+[[ "${resolved_release_version%.*}" == "$release_series" ]] ||
   fail "release version and series do not match"
 
 load_firmware_config "$config_file"
 cd "$source_dir"
 
 if [[ "$check_official_abi" == true ]]; then
-  buildinfo_url="https://downloads.immortalwrt.org/releases/$release_version/targets/rockchip/armv8/config.buildinfo"
+  buildinfo_url="https://downloads.immortalwrt.org/releases/$resolved_release_version/targets/rockchip/armv8/config.buildinfo"
   curl -fsSL "$buildinfo_url" -o .config.buildinfo
   awk '
     /^CONFIG_ALL_KMODS=y$/ ||
